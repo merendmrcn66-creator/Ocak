@@ -33,7 +33,7 @@ jobs:
       - name: APK derle
         run: |
           chmod +x gradlew
-          ./gradlew ZalithLauncher:assembleDebug -Darch=arm64 --stacktrace
+          ./gradlew ZalithLauncher:assembleDebug -Darch=arm64
 
       - uses: actions/upload-artifact@v5
         with:
