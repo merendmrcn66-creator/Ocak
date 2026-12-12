@@ -1,0 +1,42 @@
+name: Ocak APK
+on: workflow_dispatch
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Kaynak kodu indir
+        uses: actions/checkout@v5
+        with:
+          repository: ZalithLauncher/ZalithLauncher2
+          submodules: recursive
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Rust araçları
+        run: |
+          rustup target add aarch64-linux-android
+          cargo install cargo-ndk --locked
+
+      - name: Adı değiştir
+        run: |
+          f=ZalithLauncher/gradle.properties
+          sed -i 's/^launcher_name=.*/launcher_name=Ocak/' $f
+          sed -i 's/^launcher_app_name=.*/launcher_app_name=Ocak (Unofficial Modified Version)/' $f
+          sed -i 's/^launcher_short_name=.*/launcher_short_name=Ocak/' $f
+          sed -i "s#^url_home=.*#url_home=${{ github.server_url }}/${{ github.repository }}#" $f
+          grep '^launcher\|^url_home' $f
+
+      - name: APK derle
+        run: |
+          chmod +x gradlew
+          ./gradlew ZalithLauncher:assembleDebug -Darch=arm64 --stacktrace
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: ocak-apk
+          path: ZalithLauncher/build/outputs/apk/**/*.apk
+          if-no-files-found: error
